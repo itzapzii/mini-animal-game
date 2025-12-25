@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Mini Animal Game</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    :root {
+      --bg: linear-gradient(135deg, #6dd5ed, #2193b0);
+      --card: rgba(0,0,0,0.35);
+      --text: #fff;
+      --accent: #ffcc00;
+    }
+
+    body.dark {
+      --bg: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+      --card: rgba(255,255,255,0.08);
+      --text: #fff;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: var(--bg);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      color: var(--text);
+      transition: 0.3s;
+    }
+
+    .game {
+      background: var(--card);
+      padding: 20px;
+      border-radius: 16px;
+      width: 360px;
+      text-align: center;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+      position: relative;
+    }
+
+    h1 { margin-bottom: 6px; }
+
+    .top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.9rem;
+      margin-bottom: 8px;
+    }
+
+    .difficulty {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .difficulty button {
+      background: rgba(255,255,255,0.25);
+      color: #000;
+    }
+
+    .difficulty button.active { background: var(--accent); }
+
+    .controls {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    .field {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 12px 0;
+    }
+
+    .hole {
+      background: rgba(255,255,255,0.2);
+      border-radius: 12px;
+      height: 80px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      overflow: hidden;
+    }
+
+    .animal {
+      font-size: 2.2rem;
+      transform: translateY(100%);
+      transition: transform 0.25s ease;
+      user-select: none;
+    }
+
+    .hole.active .animal { transform: translateY(0); }
+
+    button {
+      padding: 8px 14px;
+      border: none;
+      border-radius: 999px;
+      background: var(--accent);
+      font-weight: bold;
+      cursor: pointer;
+      margin: 2px;
+    }
+
+    button.secondary { background: #ddd; }
+
+    /* Dark / Light mode button (always visible) */
+    #modeBtn {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      font-size: 1.1rem;
+      background: rgba(255,255,255,0.95);
+      box-shadow: 0 6px 14px rgba(0,0,0,0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    body.dark #modeBtn {
+      background: rgba(0,0,0,0.6);
+      color: #fff;
+    }
+
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.6);
+      display: none;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .overlay.active { display: flex; }
+
+    .gameover {
+      background: #111;
+      padding: 20px;
+      border-radius: 14px;
+      text-align: center;
+    }
+
+    .record {
+      position: absolute;
+      top: -10px;
+      left: 50%;
+      transform: translateX(-50%) scale(0);
+      background: gold;
+      color: #000;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-weight: bold;
+    }
+
+    .record.show { animation: pop 1.2s ease forwards; }
+
+    @keyframes pop {
+      0% { transform: translateX(-50%) scale(0); opacity: 0; }
+      40% { transform: translateX(-50%) scale(1.3); opacity: 1; }
+      70% { transform: translateX(-50%) scale(0.95); }
+      100% { transform: translateX(-50%) scale(1); }
+    }
+  </style>
+</head>
+<body>
+
+<div class="game">
+  <div class="record" id="record">🏆 NEW RECORD!</div>
+  <h1>🐾 Mini Animal Game</h1>
+
+  <div class="top">
+    <div>Score: <span id="score">0</span></div>
+    <div>⏱ <span id="time">30</span>s</div>
+    <div>🏆 <span id="highScore">0</span></div>
+  </div>
+
+  <div class="difficulty">
+    <button data-speed="1200" class="active">Easy</button>
+    <button data-speed="900">Medium</button>
+    <button data-speed="600">Hard</button>
+  </div>
+
+  <div class="controls">
+    <button id="startBtn">▶ Play</button>
+    <button id="pauseBtn" class="secondary" disabled>⏸ Pause</button>
+    <button id="modeBtn">🌙</button>
+    <button id="resetHighBtn" class="secondary">♻️ Reset</button>
+  </div>
+
+  <div class="field">
+    <div class="hole"><div class="animal">🐶</div></div>
+    <div class="hole"><div class="animal">🐱</div></div>
+    <div class="hole"><div class="animal">🐵</div></div>
+    <div class="hole"><div class="animal">🐸</div></div>
+    <div class="hole"><div class="animal">🐼</div></div>
+    <div class="hole"><div class="animal">🐰</div></div>
+    <div class="hole"><div class="animal">🦊</div></div>
+    <div class="hole"><div class="animal">🐯</div></div>
+    <div class="hole"><div class="animal">🐷</div></div>
+  </div>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="gameover">
+    <h2>Game Over</h2>
+    <p>Your Score: <span id="finalScore"></span></p>
+    <button id="playAgainBtn">Play Again</button>
+  </div>
+</div>
+
+<script>
+  const holes = document.querySelectorAll('.hole');
+  const scoreEl = document.getElementById('score');
+  const timeEl = document.getElementById('time');
+  const highScoreEl = document.getElementById('highScore');
+  const finalScore = document.getElementById('finalScore');
+  const overlay = document.getElementById('overlay');
+  const recordEl = document.getElementById('record');
+
+  const startBtn = document.getElementById('startBtn');
+  const pauseBtn = document.getElementById('pauseBtn');
+
+  let score = 0;
+  let time = 30;
+  let activeHole = null;
+  let gameInterval = null;
+  let timerInterval = null;
+  let speed = 1200;
+  let isPlaying = false;
+  let isPaused = false;
+
+  let highScore = Number(localStorage.getItem('miniAnimalHighScore')) || 0;
+  highScoreEl.textContent = highScore;
+
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  const audioCtx = new AudioCtx();
+
+  function beep(freq = 600, duration = 0.08) {
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const o = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    o.frequency.value = freq;
+    g.gain.value = 0.08;
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(); o.stop(audioCtx.currentTime + duration);
+  }
+
+  document.querySelectorAll('.difficulty button').forEach(btn => {
+    btn.onclick = () => {
+      if (isPlaying) return; // don't change during play
+      document.querySelectorAll('.difficulty button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      speed = Number(btn.dataset.speed);
+    };
+  });
+
+  function randomHole() {
+    holes.forEach(h => h.classList.remove('active'));
+    const hole = holes[Math.floor(Math.random() * holes.length)];
+    hole.classList.add('active');
+    activeHole = hole;
+    beep(500);
+    setTimeout(() => hole.classList.remove('active'), speed * 0.6);
+  }
+
+  holes.forEach(hole => {
+    hole.onclick = () => {
+      if (!isPlaying || isPaused) return;
+      if (hole === activeHole) {
+        score++;
+        scoreEl.textContent = score;
+        beep(900, 0.05);
+        activeHole = null;
+        hole.classList.remove('active');
+      }
+    };
+  });
+
+  function startGame() {
+    if (isPlaying) return;
+    score = 0; time = 30;
+    scoreEl.textContent = score;
+    timeEl.textContent = time;
+    overlay.classList.remove('active');
+    recordEl.classList.remove('show');
+
+    isPlaying = true;
+    isPaused = false;
+    pauseBtn.disabled = false;
+
+    gameInterval = setInterval(randomHole, speed);
+    timerInterval = setInterval(() => {
+      if (!isPaused) {
+        time--;
+        timeEl.textContent = time;
+        if (time <= 0) endGame();
+      }
+    }, 1000);
+  }
+
+  function pauseGame() {
+    if (!isPlaying) return;
+    isPaused = !isPaused;
+    pauseBtn.textContent = isPaused ? '▶ Resume' : '⏸ Pause';
+  }
+
+  function endGame() {
+    clearInterval(gameInterval);
+    clearInterval(timerInterval);
+    isPlaying = false;
+    isPaused = false;
+    pauseBtn.disabled = true;
+    pauseBtn.textContent = '⏸ Pause';
+
+    if (score > highScore) {
+      highScore = score;
+      localStorage.setItem('miniAnimalHighScore', highScore);
+      highScoreEl.textContent = highScore;
+      recordEl.classList.add('show');
+    }
+
+    finalScore.textContent = score;
+    overlay.classList.add('active');
+    beep(200, 0.3);
+  }
+
+  startBtn.onclick = startGame;
+  pauseBtn.onclick = pauseGame;
+
+  // Keyboard control: Space = Pause / Resume
+  document.addEventListener('keydown', (e) => {
+    if (e.code === 'Space') {
+      e.preventDefault();
+      if (isPlaying) pauseGame();
+    }
+  });
+  document.getElementById('playAgainBtn').onclick = startGame;
+
+  document.getElementById('modeBtn').onclick = () => document.body.classList.toggle('dark');
+
+  document.getElementById('resetHighBtn').onclick = () => {
+    if (confirm('Reset high score?')) {
+      highScore = 0;
+      localStorage.removeItem('miniAnimalHighScore');
+      highScoreEl.textContent = highScore;
+    }
+  };
+</script>
+
+</body>
+</html>
